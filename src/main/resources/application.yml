@@ -1,0 +1,99 @@
+spring:
+  application:
+    name: agent-application
+  profiles:
+    active: dev
+  cloud:
+    config:
+      enabled: false
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api/v1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+logging:
+  level:
+    com.agentapp: DEBUG
+    org.springframework: INFO
+    org.springframework.security: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{correlationId}] %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{correlationId}] %logger{36} - %msg%n"
+
+# Agent Application Configuration
+agent:
+  app:
+    name: "Agent Application MVP"
+    version: "1.0.0-SNAPSHOT"
+    description: "Intelligent agent implementing ReAct pattern"
+  
+  # ReAct Configuration
+  react:
+    max-iterations: 10
+    timeout-seconds: 300
+    reasoning-timeout-seconds: 60
+    acting-timeout-seconds: 120
+  
+  # LLM Provider Configuration
+  llm:
+    provider:
+      type: "OLLAMA" # OPENAI, OLLAMA
+      base-url: "http://localhost:11434"
+      model: "llama2"
+      api-key: ""
+      timeout-seconds: 30
+      max-retries: 3
+      circuit-breaker:
+        failure-threshold: 5
+        recovery-timeout-seconds: 60
+  
+  # Tool Configuration
+  tools:
+    enabled-tools:
+      - "calculator"
+      - "file-operations"
+      - "web-search"
+    execution-timeout-seconds: 30
+    max-concurrent-executions: 10
+  
+  # Memory Configuration
+  memory:
+    conversation:
+      max-messages: 100
+      timeout-minutes: 60
+      cleanup-interval-minutes: 30
+    token-tracking:
+      enabled: true
+      max-tokens-per-conversation: 10000
+  
+  # Security Configuration
+  security:
+    enabled: false # Disabled for MVP
+    jwt:
+      secret: "agent-app-secret-key"
+      expiration-minutes: 60
+    rate-limiting:
+      enabled: false
+      requests-per-minute: 100
+
+# Cache Configuration
+  cache:
+    type: simple
+    cache-names:
+      - "conversations"
+      - "tools"
+      - "configurations"

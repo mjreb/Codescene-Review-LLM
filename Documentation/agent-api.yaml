@@ -1,0 +1,667 @@
+openapi: 3.0.3
+info:
+  title: Agent Application API
+  description: REST API for Agent Application MVP implementing ReAct pattern
+  version: 1.0.0
+  contact:
+    name: Development Team
+    email: dev@agentapp.com
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Development server
+  - url: https://api.agentapp.com/api/v1
+    description: Production server
+
+paths:
+  /conversations:
+    post:
+      summary: Start a new conversation
+      description: Creates a new conversation with the agent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartConversationRequest'
+      responses:
+        '201':
+          description: Conversation created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      summary: List conversations
+      description: Retrieve all conversations
+      responses:
+        '200':
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConversationResponse'
+
+  /conversations/{conversationId}:
+    get:
+      summary: Get conversation
+      description: Retrieve a specific conversation
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Conversation details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationResponse'
+        '404':
+          description: Conversation not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Delete conversation
+      description: Delete a specific conversation
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Conversation deleted successfully
+        '404':
+          description: Conversation not found
+
+  /conversations/{conversationId}/messages:
+    post:
+      summary: Send message
+      description: Send a message to a conversation
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+      responses:
+        '201':
+          description: Message sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '404':
+          description: Conversation not found
+
+    get:
+      summary: Get messages
+      description: Retrieve all messages from a conversation
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MessageResponse'
+
+  /messages/{messageId}:
+    get:
+      summary: Get message
+      description: Retrieve a specific message
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Message details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '404':
+          description: Message not found
+
+    put:
+      summary: Update message
+      description: Update a specific message
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMessageRequest'
+      responses:
+        '200':
+          description: Message updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '404':
+          description: Message not found
+
+    delete:
+      summary: Delete message
+      description: Delete a specific message
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Message deleted successfully
+        '404':
+          description: Message not found
+
+  /config:
+    get:
+      summary: Get configuration
+      description: Retrieve current system configuration
+      responses:
+        '200':
+          description: Current configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationResponse'
+
+    put:
+      summary: Update configuration
+      description: Update system configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateConfigurationRequest'
+      responses:
+        '200':
+          description: Configuration updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationResponse'
+        '400':
+          description: Invalid configuration
+
+  /config/refresh:
+    post:
+      summary: Refresh configuration
+      description: Refresh system configuration at runtime
+      responses:
+        '200':
+          description: Configuration refreshed successfully
+        '500':
+          description: Configuration refresh failed
+
+  /config/validation:
+    get:
+      summary: Validate configuration
+      description: Validate current system configuration
+      responses:
+        '200':
+          description: Configuration validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResponse'
+
+  /health:
+    get:
+      summary: Health check
+      description: Check system health status
+      responses:
+        '200':
+          description: System health status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /health/detailed:
+    get:
+      summary: Detailed health check
+      description: Get detailed system health status with component information
+      responses:
+        '200':
+          description: Detailed health status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailedHealthResponse'
+
+  /health/readiness:
+    get:
+      summary: Readiness check
+      description: Check if system is ready to accept requests
+      responses:
+        '200':
+          description: System readiness status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessResponse'
+
+  /health/liveness:
+    get:
+      summary: Liveness check
+      description: Check if system is alive
+      responses:
+        '200':
+          description: System liveness status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LivenessResponse'
+
+  /metrics/performance:
+    get:
+      summary: Performance metrics
+      description: Retrieve system performance metrics
+      responses:
+        '200':
+          description: Performance metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerformanceMetricsResponse'
+
+  /metrics/usage:
+    get:
+      summary: Usage metrics
+      description: Retrieve system usage metrics
+      responses:
+        '200':
+          description: Usage metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageMetricsResponse'
+
+  /metrics/tokens:
+    get:
+      summary: Token usage metrics
+      description: Retrieve token usage metrics
+      responses:
+        '200':
+          description: Token usage metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenUsageMetricsResponse'
+
+components:
+  schemas:
+    StartConversationRequest:
+      type: object
+      required:
+        - initialMessage
+      properties:
+        initialMessage:
+          type: string
+          description: Initial message to start the conversation
+          minLength: 1
+          maxLength: 10000
+        settings:
+          $ref: '#/components/schemas/ConversationSettings'
+
+    SendMessageRequest:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: Message content
+          minLength: 1
+          maxLength: 10000
+        context:
+          type: object
+          description: Additional context for the message
+          additionalProperties: true
+
+    UpdateMessageRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          description: Updated message content
+          minLength: 1
+          maxLength: 10000
+
+    ConversationResponse:
+      type: object
+      properties:
+        conversationId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [ACTIVE, COMPLETED, FAILED]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessageResponse'
+
+    MessageResponse:
+      type: object
+      properties:
+        messageId:
+          type: string
+          format: uuid
+        conversationId:
+          type: string
+          format: uuid
+        content:
+          type: string
+        type:
+          type: string
+          enum: [USER, AGENT, SYSTEM]
+        timestamp:
+          type: string
+          format: date-time
+
+    ConversationSettings:
+      type: object
+      properties:
+        maxMessages:
+          type: integer
+          description: Maximum number of messages in conversation
+          minimum: 1
+          maximum: 1000
+          default: 100
+        timeoutMinutes:
+          type: integer
+          description: Conversation timeout in minutes
+          minimum: 1
+          maximum: 1440
+          default: 60
+
+    ConfigurationResponse:
+      type: object
+      properties:
+        llmProvider:
+          $ref: '#/components/schemas/LLMProviderConfig'
+        tools:
+          $ref: '#/components/schemas/ToolConfig'
+        system:
+          $ref: '#/components/schemas/SystemConfig'
+        lastUpdated:
+          type: string
+          format: date-time
+
+    UpdateConfigurationRequest:
+      type: object
+      properties:
+        llmProvider:
+          $ref: '#/components/schemas/LLMProviderConfig'
+        tools:
+          $ref: '#/components/schemas/ToolConfig'
+        system:
+          $ref: '#/components/schemas/SystemConfig'
+
+    LLMProviderConfig:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum: [OPENAI, OLLAMA]
+          description: LLM provider type
+        apiKey:
+          type: string
+          description: API key for the provider
+        baseUrl:
+          type: string
+          format: uri
+          description: Base URL for the provider API
+        model:
+          type: string
+          description: Model name to use
+        timeout:
+          type: integer
+          description: Request timeout in seconds
+          minimum: 1
+          maximum: 300
+          default: 30
+        maxRetries:
+          type: integer
+          description: Maximum number of retries
+          minimum: 0
+          maximum: 5
+          default: 3
+
+    ToolConfig:
+      type: object
+      properties:
+        enabledTools:
+          type: array
+          items:
+            type: string
+          description: List of enabled tool names
+        toolTimeout:
+          type: integer
+          description: Tool execution timeout in seconds
+          minimum: 1
+          maximum: 300
+          default: 30
+
+    SystemConfig:
+      type: object
+      properties:
+        maxConcurrentConversations:
+          type: integer
+          description: Maximum number of concurrent conversations
+          minimum: 1
+          maximum: 1000
+          default: 100
+        responseTimeout:
+          type: integer
+          description: Response timeout in seconds
+          minimum: 1
+          maximum: 600
+          default: 60
+
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [UP, DOWN, DEGRADED]
+        timestamp:
+          type: string
+          format: date-time
+
+    DetailedHealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [UP, DOWN, DEGRADED]
+        components:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ComponentHealthStatus'
+        timestamp:
+          type: string
+          format: date-time
+
+    ComponentHealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [UP, DOWN, DEGRADED]
+        details:
+          type: object
+          additionalProperties: true
+        lastChecked:
+          type: string
+          format: date-time
+
+    ReadinessResponse:
+      type: object
+      properties:
+        ready:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time
+
+    LivenessResponse:
+      type: object
+      properties:
+        alive:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time
+
+    PerformanceMetricsResponse:
+      type: object
+      properties:
+        averageResponseTime:
+          type: number
+          description: Average response time in milliseconds
+        totalRequests:
+          type: integer
+          description: Total number of requests
+        successfulRequests:
+          type: integer
+          description: Number of successful requests
+        failedRequests:
+          type: integer
+          description: Number of failed requests
+        timestamp:
+          type: string
+          format: date-time
+
+    UsageMetricsResponse:
+      type: object
+      properties:
+        activeConversations:
+          type: integer
+          description: Number of active conversations
+        totalConversations:
+          type: integer
+          description: Total number of conversations
+        messagesPerMinute:
+          type: number
+          description: Messages processed per minute
+        timestamp:
+          type: string
+          format: date-time
+
+    TokenUsageMetricsResponse:
+      type: object
+      properties:
+        totalTokens:
+          type: integer
+          description: Total tokens used
+        tokensPerRequest:
+          type: number
+          description: Average tokens per request
+        estimatedCost:
+          type: number
+          description: Estimated cost in USD
+        timestamp:
+          type: string
+          format: date-time
+
+    ValidationResponse:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        errors:
+          type: array
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            type: string
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        status:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
+        path:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []
